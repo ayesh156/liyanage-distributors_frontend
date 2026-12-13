@@ -55,9 +55,9 @@ export default function Pagination({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 py-3 px-4 border-t border-gray-200 dark:border-slate-700">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 py-3 px-3 sm:px-4 border-t border-gray-200 dark:border-slate-700">
       {/* Rows-per-page selector */}
-      <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400">
+      <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400 whitespace-nowrap">
         <span className="font-medium whitespace-nowrap">Rows per page:</span>
         <select
           value={rowsPerPage}
@@ -74,12 +74,12 @@ export default function Pagination({
       </div>
 
       {/* Navigation buttons */}
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap sm:flex-nowrap items-center justify-center gap-1 max-w-full overflow-x-auto">
         {/* First Button */}
         <button
           onClick={() => onPageChange(1)}
           disabled={currentPage <= 1}
-          className="flex items-center gap-1 px-2 py-1.5 text-xs font-medium rounded-lg
+          className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg whitespace-nowrap
             text-gray-600 hover:text-gray-900 hover:bg-gray-100
             dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-700
             disabled:opacity-40 disabled:pointer-events-none transition-colors"
@@ -93,7 +93,7 @@ export default function Pagination({
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1}
-          className="flex items-center gap-1 px-2 py-1.5 text-xs font-medium rounded-lg
+          className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg whitespace-nowrap
             text-gray-600 hover:text-gray-900 hover:bg-gray-100
             dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-700
             disabled:opacity-40 disabled:pointer-events-none transition-colors"
@@ -107,7 +107,7 @@ export default function Pagination({
           typeof p === 'string' ? (
             <span
               key={`ellipsis-${idx}`}
-              className="px-1.5 text-xs text-gray-400 dark:text-slate-500 select-none"
+              className="px-1 text-xs text-gray-400 dark:text-slate-500 select-none"
             >
               {p}
             </span>
@@ -115,7 +115,7 @@ export default function Pagination({
             <button
               key={p}
               onClick={() => onPageChange(p)}
-              className={`min-w-[30px] h-[30px] flex items-center justify-center rounded-lg text-xs font-medium
+              className={`min-w-[28px] h-[28px] sm:min-w-[30px] sm:h-[30px] px-2 py-1 flex items-center justify-center rounded-lg text-xs font-medium
                 transition-all duration-150 ${
                   p === currentPage
                     ? 'bg-accent-500 text-white shadow-sm shadow-accent-200 dark:shadow-accent-800'
@@ -131,7 +131,7 @@ export default function Pagination({
         <button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages}
-          className="flex items-center gap-1 px-2 py-1.5 text-xs font-medium rounded-lg
+          className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg whitespace-nowrap
             text-gray-600 hover:text-gray-900 hover:bg-gray-100
             dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-700
             disabled:opacity-40 disabled:pointer-events-none transition-colors"
@@ -144,7 +144,7 @@ export default function Pagination({
         <button
           onClick={() => onPageChange(totalPages)}
           disabled={currentPage >= totalPages}
-          className="flex items-center gap-1 px-2 py-1.5 text-xs font-medium rounded-lg
+          className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg whitespace-nowrap
             text-gray-600 hover:text-gray-900 hover:bg-gray-100
             dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-700
             disabled:opacity-40 disabled:pointer-events-none transition-colors"
@@ -155,7 +155,7 @@ export default function Pagination({
         </button>
 
         {/* Page info */}
-        <span className="ml-2 text-[10px] text-gray-400 dark:text-slate-500 font-medium whitespace-nowrap">
+        <span className="ml-1 sm:ml-2 text-[11px] text-gray-400 dark:text-slate-500 font-medium whitespace-nowrap">
           Page {currentPage} of {totalPages}
         </span>
       </div>

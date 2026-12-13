@@ -32,6 +32,9 @@ import {
   CornerDownLeft,
   Printer,
   Tags,
+  ChevronDown,
+  ChevronUp,
+  RefreshCw,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import VanStockLayout from '../VanStock/VanStockLayout';
@@ -108,6 +111,11 @@ export default function WarehouseManagement() {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [stockAvailabilityFilter, setStockAvailabilityFilter] = useState('ALL');
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+
+  const activeWarehouseFilterCount =
+    (categoryFilter !== 'ALL' ? 1 : 0) +
+    (stockAvailabilityFilter !== 'ALL' ? 1 : 0);
 
   const setModalLoadOpen = setModalLoadVanOpen;
 
@@ -281,32 +289,32 @@ export default function WarehouseManagement() {
           </div>
         </div>
 
-        <div className="flex flex-nowrap overflow-x-auto scrollbar-hide gap-2 pb-1 snap-x">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setModalCategoryManagerOpen(true)}
-            className="flex-shrink-0 snap-start flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer shadow-xs"
             title="Manage Product Categories"
           >
-            <Tags size={15} className="text-indigo-600 dark:text-indigo-400" />
+            <Tags size={15} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
             <span>Manage Categories</span>
           </button>
           <button
             type="button"
             onClick={() => setModalLoadVanOpen(true)}
-            className="flex-shrink-0 snap-start flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-bold text-xs transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-bold text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer shadow-xs"
             title="Load Stock to Van"
           >
-            <ListPlus size={15} />
+            <ListPlus size={15} className="shrink-0" />
             <span>Load to Van</span>
           </button>
           <button
             type="button"
             onClick={() => setModalPrintOpen(true)}
-            className="flex-shrink-0 snap-start flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer shadow-xs"
             title="Print Warehouse Inventory"
           >
-            <Printer size={15} />
+            <Printer size={15} className="shrink-0" />
             <span>Print</span>
           </button>
         </div>
@@ -315,106 +323,143 @@ export default function WarehouseManagement() {
       {/* ─────────────────────────────────────────────────────────────
           2. DYNAMIC WAREHOUSE KPI SUMMARY CARDS
          ───────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
         {/* KPI 1: Dynamic Total Valuation */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">Filtered Valuation</span>
-            <Warehouse size={15} className="text-blue-600 dark:text-blue-400" />
+        <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-slate-500 dark:text-slate-400 text-xs">
+            <span className="font-semibold uppercase tracking-wider text-[11px] sm:text-xs leading-tight truncate">Filtered Valuation</span>
+            <Warehouse size={15} className="text-blue-600 dark:text-blue-400 shrink-0" />
           </div>
-          <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white font-mono truncate">
+          <div className="text-base sm:text-xl font-bold text-slate-900 dark:text-white font-mono whitespace-nowrap truncate">
             {formatLKR(dynamicKpis.totalValue)}
           </div>
-          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium block">
+          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium block truncate">
             {dynamicKpis.activeSkusCount} matching SKU{dynamicKpis.activeSkusCount === 1 ? '' : 's'}
           </span>
         </div>
 
         {/* KPI 2: Dynamic Total Units */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">Filtered Units</span>
-            <Package size={15} className="text-accent-600 dark:text-accent-400" />
+        <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-slate-500 dark:text-slate-400 text-xs">
+            <span className="font-semibold uppercase tracking-wider text-[11px] sm:text-xs leading-tight truncate">Filtered Units</span>
+            <Package size={15} className="text-accent-600 dark:text-accent-400 shrink-0" />
           </div>
-          <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white font-mono">
+          <div className="text-base sm:text-xl font-bold text-slate-900 dark:text-white font-mono whitespace-nowrap truncate">
             {dynamicKpis.totalUnits.toLocaleString()}
           </div>
-          <span className="text-[10px] text-slate-400 dark:text-slate-500 block">
+          <span className="text-[10px] text-slate-400 dark:text-slate-500 block truncate">
             Buffer inventory units
           </span>
         </div>
 
         {/* KPI 3: Active Master SKUs */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">Active SKUs</span>
-            <Layers size={15} className="text-indigo-600 dark:text-indigo-400" />
+        <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-slate-500 dark:text-slate-400 text-xs">
+            <span className="font-semibold uppercase tracking-wider text-[11px] sm:text-xs leading-tight truncate">Active SKUs</span>
+            <Layers size={15} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
           </div>
-          <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white font-mono">
+          <div className="text-base sm:text-xl font-bold text-slate-900 dark:text-white font-mono whitespace-nowrap truncate">
             {dynamicKpis.activeSkusCount} / {products.length}
           </div>
-          <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium block">
+          <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium block truncate">
             Master SKU catalog
           </span>
         </div>
 
         {/* KPI 4: Stock Alerts */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">Stock Alerts</span>
-            <AlertTriangle size={15} className="text-amber-500" />
+        <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-slate-500 dark:text-slate-400 text-xs">
+            <span className="font-semibold uppercase tracking-wider text-[11px] sm:text-xs leading-tight truncate">Stock Alerts</span>
+            <AlertTriangle size={15} className="text-amber-500 shrink-0" />
           </div>
-          <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white font-mono">
+          <div className="text-base sm:text-xl font-bold text-slate-900 dark:text-white font-mono whitespace-nowrap truncate">
             {dynamicKpis.alertCount}
           </div>
-          <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium block">
+          <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium block truncate">
             {dynamicKpis.outOfStockCount} out of stock, {dynamicKpis.lowStockCount} low
           </span>
         </div>
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          3. UNIFIED SEARCHABLESELECT & DATE PRESET FILTER ENGINE
+          3. UNIFIED SEARCHABLESELECT & COLLAPSIBLE MOBILE FILTER ENGINE
          ───────────────────────────────────────────────────────────── */}
-      <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-3">
-        {/* Row 1: Search + Category/Stock Comboboxes */}
-        <div className="flex flex-wrap gap-2">
-          {/* Search Query Input */}
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search warehouse catalog by SKU, product name..."
-              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-accent-500"
-            />
+      <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-2.5 sm:space-y-3">
+        {/* Row 1: Search + Mobile Filter Toggle/Refresh + Desktop Comboboxes */}
+        <div className="flex flex-col md:flex-row md:flex-wrap gap-2">
+          {/* Search + Mobile Filter Toggle Bar */}
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <div className="relative flex-1 min-w-0">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search warehouse catalog by SKU, product name..."
+                className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-accent-500"
+              />
+            </div>
+
+            {/* Mobile Filter Toggle Button */}
+            <button
+              type="button"
+              onClick={() => setIsMobileFiltersOpen((prev) => !prev)}
+              className={`md:hidden flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                isMobileFiltersOpen || activeWarehouseFilterCount > 0
+                  ? 'border-accent-500 bg-accent-50 text-accent-700 dark:bg-accent-950/40 dark:text-accent-300'
+                  : 'border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200'
+              }`}
+              aria-expanded={isMobileFiltersOpen}
+              aria-label="Toggle filters"
+            >
+              <SlidersHorizontal size={14} />
+              {activeWarehouseFilterCount > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full bg-accent-600 text-white text-[10px] font-bold">
+                  {activeWarehouseFilterCount}
+                </span>
+              )}
+              {isMobileFiltersOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+            </button>
+
+            {/* Mobile Refresh Button */}
+            <button
+              type="button"
+              onClick={() => fetchInitialData()}
+              className="md:hidden p-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0 cursor-pointer"
+              title="Refresh warehouse catalog"
+              aria-label="Refresh warehouse catalog"
+            >
+              <RefreshCw size={14} />
+            </button>
           </div>
 
-          {/* Category Filter */}
-          <div className="w-48 sm:w-56">
-            <SearchableSelect
-              value={categoryFilter}
-              onChange={(val) => setCategoryFilter(val || 'ALL')}
-              options={categoryOptions}
-              placeholder={categoryOptions.length <= 1 ? "No categories available" : "Filter Category"}
-              emptyMessage="No categories available"
-              size="sm"
-              icon={Filter}
-              portal
-            />
-          </div>
+          {/* Collapsible Filter Dropdowns (hidden on mobile unless toggled, always visible on md+) */}
+          <div className={`${isMobileFiltersOpen ? 'grid grid-cols-1 sm:grid-cols-2' : 'hidden'} md:flex md:flex-wrap gap-2`}>
+            {/* Category Filter */}
+            <div className="w-full md:w-56">
+              <SearchableSelect
+                value={categoryFilter}
+                onChange={(val) => setCategoryFilter(val || 'ALL')}
+                options={categoryOptions}
+                placeholder={categoryOptions.length <= 1 ? "No categories available" : "Filter Category"}
+                emptyMessage="No categories available"
+                size="sm"
+                icon={Filter}
+                portal
+              />
+            </div>
 
-          {/* Stock Availability Filter */}
-          <div className="w-48 sm:w-52">
-            <SearchableSelect
-              value={stockAvailabilityFilter}
-              onChange={(val) => setStockAvailabilityFilter(val || 'ALL')}
-              options={stockAvailabilityOptions}
-              placeholder="Stock Level"
-              size="sm"
-              portal
-            />
+            {/* Stock Availability Filter */}
+            <div className="w-full md:w-52">
+              <SearchableSelect
+                value={stockAvailabilityFilter}
+                onChange={(val) => setStockAvailabilityFilter(val || 'ALL')}
+                options={stockAvailabilityOptions}
+                placeholder="Stock Level"
+                size="sm"
+                portal
+              />
+            </div>
           </div>
         </div>
       </div>

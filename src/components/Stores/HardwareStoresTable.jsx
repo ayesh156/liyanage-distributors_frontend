@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Search, Store, Phone, MapPin, Plus, Edit3, Trash2, ChevronRight, X } from 'lucide-react';
+import { Search, Store, Phone, MapPin, Plus, Edit3, Trash2, ChevronRight, X, SlidersHorizontal, ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
 import DeleteConfirmModal from '../ui/DeleteConfirmModal';
 import SmartCombobox from '../ui/SmartCombobox';
 import Pagination from '../ui/Pagination';
@@ -19,7 +19,9 @@ export default function HardwareStoresTable({
   onUpdateStore,
 }) {
   const routes = useAppStore((s) => s.routes);
+  const refreshStoreData = useAppStore((s) => s.refresh);
   const [routeFilter, setRouteFilter] = useState('all');
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(15);
 
@@ -132,32 +134,66 @@ export default function HardwareStoresTable({
       {/* Responsive Filter & Action Toolbar */}
       <div className="p-3.5 sm:p-5 border-b border-gray-200 dark:border-slate-700">
         <div className="flex flex-col gap-3">
-          {/* Top row: Fluid search and route filter inputs */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full">
-            {/* Search Input */}
-            <div className="relative w-full sm:flex-1 sm:min-w-[240px]">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search stores..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="input-field pl-9 w-full"
-              />
-              {searchQuery && (
+          {/* Top row: Fluid search + Mobile Filter Toggle + Route filter */}
+          <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5 w-full">
+            {/* Search Input + Mobile Filter Toggle & Refresh */}
+            <div className="flex items-center gap-2 w-full md:flex-1 md:min-w-[240px]">
+              <div className="relative flex-1 min-w-0">
+                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Search stores..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="input-field pl-9 w-full"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-slate-200 p-0.5"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsMobileFiltersOpen((prev) => !prev)}
+                className={`md:hidden flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  isMobileFiltersOpen || routeFilter !== 'all'
+                    ? 'border-accent-500 bg-accent-50 text-accent-700 dark:bg-accent-950/40 dark:text-accent-300'
+                    : 'border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200'
+                }`}
+                aria-expanded={isMobileFiltersOpen}
+                aria-label="Toggle route filter"
+              >
+                <SlidersHorizontal size={14} />
+                {routeFilter !== 'all' && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-accent-600 text-white text-[10px] font-bold">
+                    1
+                  </span>
+                )}
+                {isMobileFiltersOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+              </button>
+
+              {refreshStoreData && (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-slate-200 p-0.5"
+                  onClick={() => refreshStoreData()}
+                  className="md:hidden p-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0 cursor-pointer"
+                  title="Refresh stores"
+                  aria-label="Refresh stores"
                 >
-                  <X size={14} />
+                  <RefreshCw size={14} />
                 </button>
               )}
             </div>
 
-            {/* Route Filter Dropdown */}
-            <div className="w-full sm:w-56 sm:flex-shrink-0">
+            {/* Route Filter Dropdown (collapsible on mobile, always visible on md+) */}
+            <div className={`${isMobileFiltersOpen ? 'block' : 'hidden'} md:block w-full md:w-56 md:flex-shrink-0`}>
               <SmartCombobox
                 value={routeFilter}
                 onSelect={(opt) => setRouteFilter(opt.value)}

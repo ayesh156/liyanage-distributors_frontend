@@ -12,7 +12,6 @@ import PaymentHistoryDrawer from './PaymentHistoryDrawer';
 import FancyDatePicker from '../ui/FancyDatePicker';
 import Pagination from '../ui/Pagination';
 import { formatDateYMD } from '../../utils/date';
-import { isAgedCableBill } from '../../utils/cableBill';
 import { normalizeInvoiceNo } from '../../utils/invoiceDisplay';
 import { isPaymentRowType } from '../../utils/paymentDisplay';
 
@@ -41,11 +40,8 @@ const computeElapsedDays = (dateStr) => {
   return elapsedDays;
 };
 
-const getScreenRowTypographyClassName = (ageDays, docNo) => {
+const getScreenRowTypographyClassName = (ageDays) => {
   const normalizedAge = Number(ageDays) || 0;
-  if (isAgedCableBill(docNo, normalizedAge)) {
-    return 'text-purple-900 font-bold dark:text-purple-400';
-  }
   if (normalizedAge >= 60) {
     return 'text-red-600 font-bold dark:text-red-500';
   }
@@ -235,26 +231,26 @@ export default function InvoiceHistory({
       </div>
 
       {/* ── Summary KPI Cards ───────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
-        <div className="glass-card p-3.5 sm:p-4">
-          <p className="text-xs text-gray-500 mb-1 dark:text-slate-400">Total Invoiced</p>
-          <p className="text-base sm:text-lg font-bold text-gray-900 dark:text-slate-100">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4">
+        <div className="glass-card p-3 sm:p-4 min-w-0">
+          <p className="text-[11px] sm:text-xs leading-tight text-gray-500 mb-1 dark:text-slate-400">Total Invoiced</p>
+          <p className="text-base sm:text-lg font-bold text-gray-900 dark:text-slate-100 whitespace-nowrap truncate">
             {formatCurrency(transactions.reduce((s, t) => s + t.amount, 0))}
           </p>
           <p className="text-[10px] text-gray-500 dark:text-slate-500 mt-1">{transactions.length} invoices</p>
         </div>
-        <div className="glass-card p-3.5 sm:p-4">
-          <p className="text-xs text-gray-500 mb-1 dark:text-slate-400">Total Collected</p>
-          <p className="text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">
+        <div className="glass-card p-3 sm:p-4 min-w-0">
+          <p className="text-[11px] sm:text-xs leading-tight text-gray-500 mb-1 dark:text-slate-400">Total Collected</p>
+          <p className="text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap truncate">
             {formatCurrency(transactions.reduce((s, t) => s + (t.received || 0), 0))}
           </p>
           <p className="text-[10px] text-gray-500 dark:text-slate-500 mt-1">
             {transactions.reduce((s, t) => s + (t.payments?.length || 0), 0)} payments
           </p>
         </div>
-        <div className="glass-card p-3.5 sm:p-4 bg-gradient-to-br from-accent-50 to-accent-100/50 border-accent-200 dark:from-accent-900/20 dark:to-accent-800/10 dark:border-accent-700">
-          <p className="text-xs text-gray-500 mb-1 dark:text-slate-400">Outstanding Balance</p>
-          <p className={`text-base sm:text-lg font-bold ${outstanding > 0 ? 'text-accent-600 dark:text-accent-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+        <div className="col-span-2 sm:col-span-1 glass-card p-3 sm:p-4 min-w-0 bg-gradient-to-br from-accent-50 to-accent-100/50 border-accent-200 dark:from-accent-900/20 dark:to-accent-800/10 dark:border-accent-700">
+          <p className="text-[11px] sm:text-xs leading-tight text-gray-500 mb-1 dark:text-slate-400">Outstanding Balance</p>
+          <p className={`text-base sm:text-lg font-bold whitespace-nowrap truncate ${outstanding > 0 ? 'text-accent-600 dark:text-accent-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
             {outstanding > 0 ? formatCurrency(outstanding) : 'Rs. 0 — Cleared'}
           </p>
         </div>

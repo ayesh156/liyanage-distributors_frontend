@@ -49,18 +49,18 @@ export default function DashboardStats({ grandTotal, recovered, debtors, payment
   return (
     <div className="space-y-4 mb-6">
       {/* ── Main stat cards ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
         {stats.map((stat) => {
           const c = colorMap[stat.color];
           return (
-            <div key={stat.key} className={`stat-card bg-gradient-to-br ${c.bg} ${c.border}`}>
-              <div className="flex items-start justify-between mb-3">
-                <div className={`p-2.5 rounded-xl ${c.iconBg}`}>
+            <div key={stat.key} className={`stat-card p-3.5 sm:p-5 bg-gradient-to-br ${c.bg} ${c.border}`}>
+              <div className="flex items-start justify-between mb-2 sm:mb-3">
+                <div className={`p-2 sm:p-2.5 rounded-xl ${c.iconBg}`}>
                   <stat.icon size={18} className={c.text} />
                 </div>
               </div>
-              <p className={`text-2xl font-bold mb-1 ${c.text}`}>{stat.value}</p>
-              <p className="text-xs font-semibold text-gray-800 dark:text-slate-200">{stat.label}</p>
+              <p className={`text-xl sm:text-2xl font-bold mb-1 whitespace-nowrap truncate ${c.text}`}>{stat.value}</p>
+              <p className="text-[11px] sm:text-xs leading-tight font-semibold text-gray-800 dark:text-slate-200">{stat.label}</p>
               <p className="text-[10px] text-gray-500 mt-0.5 dark:text-slate-400">{stat.sub}</p>
             </div>
           );
@@ -68,10 +68,10 @@ export default function DashboardStats({ grandTotal, recovered, debtors, payment
       </div>
 
       {/* ── Payment Mode Distribution Grid ── */}
-      <div className="glass-card p-5">
-        <div className="flex items-center justify-between mb-4">
+      <div className="glass-card p-3.5 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4">
           <h3 className="text-sm font-semibold text-gray-800 dark:text-slate-200">Payment Mode Distribution</h3>
-          <span className="text-xs text-gray-500 dark:text-slate-400">
+          <span className="text-xs text-gray-500 dark:text-slate-400 whitespace-nowrap">
             Total Collected: <span className="text-gray-900 font-semibold dark:text-slate-100">Rs. {formatCurrency(dist.total)}</span>
           </span>
         </div>
@@ -87,16 +87,16 @@ export default function DashboardStats({ grandTotal, recovered, debtors, payment
         </div>
 
         {/* Mode breakdown grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
           {modes.map(({ key, label, icon: Icon, color, value }) => {
             const pct = total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
             return (
-              <div key={key} className="bg-gray-50 rounded-xl p-3 border border-gray-200 dark:bg-slate-800/50 dark:border-slate-700">
-                <div className="flex items-center gap-2 mb-2">
-                  <Icon size={14} className={color} />
-                  <span className="text-xs font-medium text-gray-600 dark:text-slate-400">{label}</span>
+              <div key={key} className="bg-gray-50 rounded-xl p-2.5 sm:p-3 border border-gray-200 dark:bg-slate-800/50 dark:border-slate-700 min-w-0">
+                <div className="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
+                  <Icon size={14} className={`${color} shrink-0`} />
+                  <span className="text-[11px] sm:text-xs leading-tight font-medium text-gray-600 dark:text-slate-400 truncate">{label}</span>
                 </div>
-                <p className={`text-base font-bold ${color}`}>
+                <p className={`text-sm sm:text-base font-bold whitespace-nowrap truncate ${color}`}>
                   Rs. {formatCurrency(value)}
                 </p>
                 <p className="text-[10px] text-gray-500 mt-0.5 dark:text-slate-500">{pct}% of total</p>

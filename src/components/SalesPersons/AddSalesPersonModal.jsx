@@ -74,9 +74,9 @@ export default function AddSalesPersonModal({ isOpen, onClose, onSave, editPerso
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
       <div className="absolute inset-0 bg-gray-900/20 backdrop-blur-sm dark:bg-gray-900/40" />
-      <div className="relative w-full max-w-md bg-white border border-gray-200 rounded-2xl shadow-xl dark:bg-slate-800 dark:border-slate-700">
+      <div className="relative w-[95vw] sm:w-full max-w-md mx-auto max-h-[90vh] overflow-y-auto bg-white border border-gray-200 rounded-2xl shadow-xl dark:bg-slate-800 dark:border-slate-700">
 
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-slate-700">
@@ -99,7 +99,7 @@ export default function AddSalesPersonModal({ isOpen, onClose, onSave, editPerso
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4">
           {/* Full Name */}
           <div>
             <label className="input-label">
@@ -150,7 +150,7 @@ export default function AddSalesPersonModal({ isOpen, onClose, onSave, editPerso
           </div>
 
           {/* Phone + NIC */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div>
               <label className="input-label">
                 <Phone size={13} className="inline mr-1 text-gray-400" /> Mobile Number

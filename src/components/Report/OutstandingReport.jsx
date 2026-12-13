@@ -12,7 +12,6 @@ import { extractData, mapOutstandingRowFromApi } from '../../services/dataMapper
 import { flattenInvoicePaymentsToStatementRows } from '../../services/statementLedger';
 import useAppStore from '../../hooks/useAppStore';
 import { formatDateYMD } from '../../utils/date';
-import { isAgedCableBill, isCableBill } from '../../utils/cableBill';
 import { normalizeInvoiceNo } from '../../utils/invoiceDisplay';
 import { resolveRowDocTypeLabel, isPaymentRowType as isPaymentRow } from '../../utils/paymentDisplay';
 
@@ -74,11 +73,12 @@ const getSalesPersonName = (shop) => {
   return shop.salesPerson?.name || shop.salesPersonName || '';
 };
 
-const getScreenRowTypographyClassName = (ageDays, docNo, description = '') => {
+/**
+ * Resolves screen row typography classes using unified aging thresholds
+ * (60+ days bold red for all bills including Cable Bills, 45-59 days bold black).
+ */
+const getScreenRowTypographyClassName = (ageDays) => {
   const normalizedAge = Number(ageDays) || 0;
-  if (isAgedCableBill(docNo, normalizedAge, description)) {
-    return 'text-purple-900 font-bold dark:text-purple-400 dark:font-bold';
-  }
   if (normalizedAge >= 60) {
     return 'text-red-600 font-bold dark:text-red-500 dark:font-bold';
   }
@@ -97,7 +97,6 @@ export default function OutstandingReport({ shops, allShops, generateOutstanding
   const [selectedMonth, setSelectedMonth] = useState('');
   const [olderThan60Days, setOlderThan60Days] = useState(false);
   const [olderThan45Days, setOlderThan45Days] = useState(false);
-  const [olderThan45Cable, setOlderThan45Cable] = useState(false);
   const [omniSearch, setOmniSearch] = useState('');
   const [showOmniSuggestions, setShowOmniSuggestions] = useState(false);
   const [selectedStoreId, setSelectedStoreId] = useState(null);
@@ -113,7 +112,7 @@ export default function OutstandingReport({ shops, allShops, generateOutstanding
   const [rowsPerPage, setRowsPerPage] = useState(15);
 
   // Reset all per-group pages when shop selection or rows-per-page changes
-  useEffect(() => { setCurrentPages({}); }, [startDate, endDate, selectedYear, selectedMonth, olderThan60Days, olderThan45Days, olderThan45Cable, rowsPerPage]);
+  useEffect(() => { setCurrentPages({}); }, [startDate, endDate, selectedYear, selectedMonth, olderThan60Days, olderThan45Days, rowsPerPage]);
 
   // Helper: get/set current page for a specific shop group
   const getGroupPage = (shopId) => currentPages[shopId] || 1;
@@ -280,31 +279,24 @@ export default function OutstandingReport({ shops, allShops, generateOutstanding
     });
   }, [reportRows, paymentMap]);
 
-  // Apply the 60-day age filter, 45-day age filter, or 45-day cable filter on top of already-consolidated data
+  // Apply the 60-day age filter or 45-day age filter on top of already-consolidated data
   const ageAwareReportRows = useMemo(() => {
-    if (!olderThan60Days && !olderThan45Days && !olderThan45Cable) return consolidatedReportRows;
+    if (!olderThan60Days && !olderThan45Days) return consolidatedReportRows;
 
     return consolidatedReportRows
       .filter((row) => {
         const elapsed = computeElapsedDays(row?.date);
-        const isCable = isCableBill(row?.docNo, row?.description);
 
         if (olderThan45Days) {
           return elapsed >= 45;
         }
-        if (olderThan60Days && olderThan45Cable) {
-          return elapsed >= 60 || (isCable && elapsed >= 45);
-        }
         if (olderThan60Days) {
           return elapsed >= 60;
-        }
-        if (olderThan45Cable) {
-          return isCable && elapsed >= 45;
         }
         return true;
       })
       .filter((row) => toMoneyNumber(row.balanceDue) > 0);
-  }, [consolidatedReportRows, olderThan60Days, olderThan45Days, olderThan45Cable]);
+  }, [consolidatedReportRows, olderThan60Days, olderThan45Days]);
 
   const filteredReportRows = useMemo(() => {
     if (!selectedStoreId) return ageAwareReportRows;
@@ -475,7 +467,6 @@ export default function OutstandingReport({ shops, allShops, generateOutstanding
     setSelectedMonth('');
     setOlderThan60Days(false);
     setOlderThan45Days(false);
-    setOlderThan45Cable(false);
     setOmniSearch('');
     setSelectedStoreId(null);
   };
@@ -571,7 +562,6 @@ export default function OutstandingReport({ shops, allShops, generateOutstanding
                 setOlderThan60Days(checked);
                 if (checked) {
                   setOlderThan45Days(false);
-                  setOlderThan45Cable(false);
                 }
               }}
               className="h-3.5 w-3.5 rounded border-gray-300 text-accent-600 focus:ring-accent-500"
@@ -589,31 +579,12 @@ export default function OutstandingReport({ shops, allShops, generateOutstanding
                 setOlderThan45Days(checked);
                 if (checked) {
                   setOlderThan60Days(false);
-                  setOlderThan45Cable(false);
                 }
               }}
               className="h-3.5 w-3.5 rounded border-gray-300 text-amber-600 focus:ring-amber-500"
             />
             <span className={olderThan45Days ? 'text-amber-600 dark:text-amber-400 font-bold' : ''}>
               Age {'>'} 45d
-            </span>
-          </label>
-          <label className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl border border-gray-200 bg-white px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-gray-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
-            <input
-              type="checkbox"
-              checked={olderThan45Cable}
-              onChange={(event) => {
-                const checked = event.target.checked;
-                setOlderThan45Cable(checked);
-                if (checked) {
-                  setOlderThan60Days(false);
-                  setOlderThan45Days(false);
-                }
-              }}
-              className="h-3.5 w-3.5 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
-            />
-            <span className={olderThan45Cable ? 'text-purple-700 dark:text-purple-400 font-bold' : ''}>
-              45d Cable
             </span>
           </label>
         </div>
@@ -793,71 +764,71 @@ export default function OutstandingReport({ shops, allShops, generateOutstanding
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="stat-card">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
+        <div className="stat-card p-3 sm:p-5 min-w-0">
           <div className="relative z-10">
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-accent-100 dark:bg-accent-900/30 flex items-center justify-center">
-                <DollarSign className="w-5 h-5 text-accent-600 dark:text-accent-400" />
+            <div className="flex items-center justify-between gap-1 mb-2 sm:mb-3">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-accent-100 dark:bg-accent-900/30 flex items-center justify-center shrink-0">
+                <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-accent-600 dark:text-accent-400" />
               </div>
-              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-accent-50 text-accent-700 border border-accent-200 dark:bg-accent-900/30 dark:text-accent-300 dark:border-accent-700">
+              <span className="text-[10px] sm:text-xs font-medium px-1.5 sm:px-2 py-0.5 rounded-full bg-accent-50 text-accent-700 border border-accent-200 dark:bg-accent-900/30 dark:text-accent-300 dark:border-accent-700 whitespace-nowrap">
                 Market Total
               </span>
             </div>
-            <p className="text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Total Market Outstanding</p>
-            <p className="text-xl sm:text-2xl font-bold text-accent-600 dark:text-accent-400 break-words">{formatCurrency(Math.round(sharedTotalMarketOutstanding))}</p>
+            <p className="text-[11px] sm:text-xs leading-tight font-medium text-gray-500 dark:text-slate-400 mb-1">Total Market Outstanding</p>
+            <p className="text-base sm:text-xl font-bold text-accent-600 dark:text-accent-400 whitespace-nowrap truncate">{formatCurrency(Math.round(sharedTotalMarketOutstanding))}</p>
           </div>
         </div>
 
-        <div className="stat-card">
+        <div className="stat-card p-3 sm:p-5 min-w-0">
           <div className="relative z-10">
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
-                <Store className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+            <div className="flex items-center justify-between gap-1 mb-2 sm:mb-3">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center shrink-0">
+                <Store className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600 dark:text-emerald-400" />
               </div>
-              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-700">
+              <span className="text-[10px] sm:text-xs font-medium px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-700 whitespace-nowrap">
                 Active
               </span>
             </div>
-            <p className="text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Active Debtors</p>
-            <p className="text-2xl font-bold text-gray-900 dark:text-slate-100">{summary.shopsWithOutstandingCount}</p>
-            <p className="text-[10px] text-gray-500 dark:text-slate-400 mt-1">
+            <p className="text-[11px] sm:text-xs leading-tight font-medium text-gray-500 dark:text-slate-400 mb-1">Active Debtors</p>
+            <p className="text-base sm:text-2xl font-bold text-gray-900 dark:text-slate-100 whitespace-nowrap">{summary.shopsWithOutstandingCount}</p>
+            <p className="text-[10px] text-gray-500 dark:text-slate-400 mt-1 truncate">
               out of {activeShopsCount} active stores
             </p>
           </div>
         </div>
 
-        <div className="stat-card">
+        <div className="stat-card p-3 sm:p-5 min-w-0">
           <div className="relative z-10">
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <div className="flex items-center justify-between gap-1 mb-2 sm:mb-3">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center shrink-0">
+                <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400" />
               </div>
-              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700">
+              <span className="text-[10px] sm:text-xs font-medium px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700 whitespace-nowrap">
                 Total
               </span>
             </div>
-            <p className="text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Outstanding Invoices</p>
-            <p className="text-2xl font-bold text-gray-900 dark:text-slate-100">{summary.totalInvoiceCount}</p>
-            <p className="text-[10px] text-gray-500 dark:text-slate-400 mt-1">
+            <p className="text-[11px] sm:text-xs leading-tight font-medium text-gray-500 dark:text-slate-400 mb-1">Outstanding Invoices</p>
+            <p className="text-base sm:text-2xl font-bold text-gray-900 dark:text-slate-100 whitespace-nowrap">{summary.totalInvoiceCount}</p>
+            <p className="text-[10px] text-gray-500 dark:text-slate-400 mt-1 truncate">
               totaling {formatCurrency(Math.round(summary.totalInvoiceAmount))}
             </p>
           </div>
         </div>
 
-        <div className="stat-card">
+        <div className="stat-card p-3 sm:p-5 min-w-0">
           <div className="relative z-10">
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-                <TrendingUp className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+            <div className="flex items-center justify-between gap-1 mb-2 sm:mb-3">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center shrink-0">
+                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-purple-400" />
               </div>
-              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-700">
+              <span className="text-[10px] sm:text-xs font-medium px-1.5 sm:px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-700 whitespace-nowrap">
                 Avg
               </span>
             </div>
-            <p className="text-xs font-medium text-gray-500 dark:text-slate-400 mb-1">Avg Outstanding / Debtor</p>
-            <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-slate-100 break-words">{formatCurrency(Math.round(summary.avgOutstanding))}</p>
-            <p className="text-[10px] text-gray-500 dark:text-slate-400 mt-1">
+            <p className="text-[11px] sm:text-xs leading-tight font-medium text-gray-500 dark:text-slate-400 mb-1">Avg Outstanding / Debtor</p>
+            <p className="text-base sm:text-xl font-bold text-gray-900 dark:text-slate-100 whitespace-nowrap truncate">{formatCurrency(Math.round(summary.avgOutstanding))}</p>
+            <p className="text-[10px] text-gray-500 dark:text-slate-400 mt-1 truncate">
               Highest: {formatCurrency(Math.round(summary.highestOutstanding))}
             </p>
           </div>
@@ -871,9 +842,6 @@ export default function OutstandingReport({ shops, allShops, generateOutstanding
         )}
         {olderThan45Days && (
           <div className="text-amber-600 dark:text-amber-400 text-2xl font-bold mb-4">45 Day Overdue</div>
-        )}
-        {olderThan45Cable && (
-          <div className="text-purple-900 dark:text-purple-400 text-2xl font-bold mb-4">45 Day Cable Overdue</div>
         )}
         {loadingReport ? (
           <div className="glass-card p-12 text-center">
@@ -1040,15 +1008,15 @@ export default function OutstandingReport({ shops, allShops, generateOutstanding
                                   const displayReceived = toMoneyNumber(row.received);
                                   const displayBalanceDue = toMoneyNumber(row.balanceDue);
                                   // STRICT RULE (2026-08-10): Conditional Age Colors (Overdue
-                                  // Red, Cable Bill Dark Purple) MUST ONLY apply to primary
-                                  // INVOICE rows. Payment/Credit rows ALWAYS render in Solid
-                                  // Dark Black with font-weight 400 (normal) — never muted
-                                  // gray — so payment histories are 100% legible on Black &
-                                  // White printers and thermal prints.
+                                  // Red) MUST ONLY apply to primary INVOICE rows.
+                                  // Payment/Credit rows ALWAYS render in Solid Dark Black
+                                  // with font-weight 400 (normal) — never muted gray — so
+                                  // payment histories are 100% legible on Black & White
+                                  // printers and thermal prints.
                                   const isPaymentRowFlag = isPaymentRow(row);
                                   const rowTypographyClassName = isPaymentRowFlag
                                     ? 'text-black font-normal dark:text-slate-300 dark:font-normal'
-                                    : getScreenRowTypographyClassName(dynamicAgeDays, row.docNo, row.description);
+                                    : getScreenRowTypographyClassName(dynamicAgeDays);
                                   const receivedCellTypographyClassName = 'text-black font-bold dark:text-white dark:font-bold';
                                   const receivedDisplayText = displayReceived > 0
                                     ? `- ${formatCurrency(displayReceived)}`
@@ -1233,7 +1201,6 @@ export default function OutstandingReport({ shops, allShops, generateOutstanding
         isFullReport={true}
         olderThan60Days={olderThan60Days}
         olderThan45Days={olderThan45Days}
-        olderThan45Cable={olderThan45Cable}
         reportRowsOverride={filteredReportRows}
         marketOutstandingTotalOverride={sharedTotalMarketOutstanding}
       />

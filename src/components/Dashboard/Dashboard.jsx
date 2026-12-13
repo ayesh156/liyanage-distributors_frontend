@@ -18,7 +18,7 @@ export default function Dashboard({ data }) {
   const chartData = monthlyBreakdown || [];
 
   return (
-    <div className="space-y-4 px-5">
+    <div className="space-y-4 px-1.5 sm:px-5">
       {/* ── Stat Cards + Payment Distribution ── */}
       <DashboardStats
         grandTotal={grandTotalOutstanding}

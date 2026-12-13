@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import useAppStore from '../../hooks/useAppStore';
 import { buildStatementLedger, filterOutstandingTransactions, getChequeCellMeta, flattenInvoicePaymentsToStatementRows } from '../../services/statementLedger';
 import { formatDateYMD } from '../../utils/date';
-import { isAgedCableBill, isCableBill } from '../../utils/cableBill';
 import { normalizeInvoiceNo } from '../../utils/invoiceDisplay';
 import { resolveRowDocTypeLabel, isPaymentRowType } from '../../utils/paymentDisplay';
 
@@ -74,7 +73,7 @@ const computeAgeDays = (dateStr) => {
   return elapsedDays;
 };
 
-const applyStrictAgeFilter = (rows = [], thresholdDays = 60, cableOnly = false) => {
+const applyStrictAgeFilter = (rows = [], thresholdDays = 60) => {
   if (!Array.isArray(rows) || rows.length === 0) return [];
 
   // ── CASE-INSENSITIVE KEY NORMALIZER ──────────────────────────────────────
@@ -113,8 +112,7 @@ const applyStrictAgeFilter = (rows = [], thresholdDays = 60, cableOnly = false) 
   const agedInvoices = rows.filter(
     (row) =>
       (row.lineType === 'Invoice' || row.docType === 'Invoice') &&
-      computeAgeDays(row?.date) >= thresholdDays &&
-      (!cableOnly || isCableBill(row?.docNo || row?.invoiceId, row?.description)),
+      computeAgeDays(row?.date) >= thresholdDays,
   );
 
   if (agedInvoices.length === 0) return [];
@@ -168,19 +166,15 @@ const calculateVisibleOutstanding = (rows = []) => {
   );
 };
 
-const getPrintRowAgeTierClassName = (ageDays, docNo, description = '') => {
+const getPrintRowAgeTierClassName = (ageDays) => {
   const normalizedAge = Number(ageDays) || 0;
-  if (isAgedCableBill(docNo, normalizedAge, description)) return 'age-row-tier-cable-purple';
   if (normalizedAge >= 60) return 'age-row-tier-60';
   if (normalizedAge >= 45) return 'age-row-tier-mid';
   return 'age-row-tier-under45';
 };
 
-const getPrintRowTypographyStyle = (ageDays, docNo, description = '') => {
+const getPrintRowTypographyStyle = (ageDays) => {
   const normalizedAge = Number(ageDays) || 0;
-  if (isAgedCableBill(docNo, normalizedAge, description)) {
-    return { color: '#5b21b6', fontWeight: 700 };
-  }
   if (normalizedAge >= 60) {
     return { color: '#dc2626', fontWeight: 700 };
   }
@@ -205,7 +199,6 @@ const PrintFullReport = ({
   isFullReport = false,
   olderThan60Days = false,
   olderThan45Days = false,
-  olderThan45Cable = false,
   shopOverride = null,
   transactionsOverride = null,
   reportRowsOverride = null,
@@ -326,13 +319,11 @@ const PrintFullReport = ({
 
       // ── Age filter runs on PRE-FLATTENED rows so payments[] survive ──
       const ageFilteredRows = olderThan45Days
-        ? applyStrictAgeFilter(statementRows, 45, false)
+        ? applyStrictAgeFilter(statementRows, 45)
         : olderThan60Days
         ? applyStrictAgeFilter(statementRows, 60)
-        : olderThan45Cable
-        ? applyStrictAgeFilter(statementRows, 45, true)
         : statementRows;
-      const visibleTotalOutstanding = (olderThan45Days || olderThan60Days || olderThan45Cable)
+      const visibleTotalOutstanding = (olderThan45Days || olderThan60Days)
         ? calculateVisibleOutstanding(ageFilteredRows)
         : totalOutstanding;
 
@@ -398,7 +389,7 @@ const PrintFullReport = ({
 
       return { shop, statementRows: visibleStatementRows, totalOutstanding: visibleTotalOutstanding, postDatedCheques };
     }).filter(({ totalOutstanding, statementRows }) => totalOutstanding > 0 && statementRows.length > 0);
-  }, [activeShops, activeTransactions, olderThan60Days, olderThan45Days, olderThan45Cable]);
+  }, [activeShops, activeTransactions, olderThan60Days, olderThan45Days]);
 
   const groupByRoute = useMemo(() => {
     return shopReportData.reduce((acc, item) => {
@@ -586,15 +577,8 @@ const PrintFullReport = ({
             print-color-adjust: exact !important;
           }
 
-          .mans-lanka-master-print .store-ledger-table tr.age-row-tier-cable-purple > td.age-row-cell {
-            color: #5b21b6 !important;
-            font-weight: 700 !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-
-          /* STRICT RULE (2026-08-10): Conditional Age Colors (Overdue Red,
-             Cable Bill Dark Purple) MUST ONLY apply to primary INVOICE rows.
+          /* STRICT RULE (2026-08-10): Conditional Age Colors (Overdue Red)
+             MUST ONLY apply to primary INVOICE rows.
              All PAYMENT rows MUST render in Solid Dark Black (#000000)
              with font-weight 400 (normal) so payment histories are 100%
              legible on Black & White printers — never muted gray. */
@@ -608,12 +592,11 @@ const PrintFullReport = ({
           /* RECEIVED CREDITS HIGHLIGHT RULE (2026-08-12): ALL values under
              the Received (Credits) column MUST render in Bold weight
              (font-weight: 700) Solid Black (#000000) — across EVERY row
-             tier including Overdue Red and Cable Bill Purple — for
-             immediate visual distinction on printouts and screens. */
+             tier including Overdue Red — for immediate visual distinction
+             on printouts and screens. */
           .mans-lanka-master-print .store-ledger-table tr.age-row-tier-under45 > td.age-row-cell-received,
           .mans-lanka-master-print .store-ledger-table tr.age-row-tier-mid > td.age-row-cell-received,
           .mans-lanka-master-print .store-ledger-table tr.age-row-tier-60 > td.age-row-cell-received,
-          .mans-lanka-master-print .store-ledger-table tr.age-row-tier-cable-purple > td.age-row-cell-received,
           .mans-lanka-master-print .store-ledger-table tr.age-row-payment-neutral > td.age-row-cell-received {
             color: #000000 !important;
             font-weight: 700 !important;
@@ -897,9 +880,6 @@ const PrintFullReport = ({
         {olderThan45Days && (
           <div className="overdue-title-strong age45-overdue text-amber-600 font-bold text-2xl mb-4">45 Day Overdue</div>
         )}
-        {olderThan45Cable && (
-          <div className="overdue-title-strong cable-overdue text-purple-900 font-bold text-2xl mb-4">45 Day Cable Overdue</div>
-        )}
 
         {/* ═══════════════════════════════════════════════════════════════════
             PHASE 2: Per-shop blocks — fully hydrated data from DB
@@ -1051,18 +1031,18 @@ const PrintFullReport = ({
                     const shouldRenderChequeMeta = isPaymentRowType(row) && chequeMeta.showChequeMeta;
                     const elapsedDays = computeAgeDays(row.date);
                     // STRICT RULE (2026-08-10): Conditional Age Colors (Overdue
-                    // Red, Cable Bill Dark Purple) MUST ONLY apply to primary
-                    // INVOICE rows. Payment/Credit rows ALWAYS render in Solid
-                    // Dark Black (#000000) with font-weight 400 — never muted
-                    // gray — so payment histories are 100% legible on Black &
-                    // White printers and thermal prints.
+                    // Red) MUST ONLY apply to primary INVOICE rows.
+                    // Payment/Credit rows ALWAYS render in Solid Dark Black
+                    // (#000000) with font-weight 400 — never muted gray — so
+                    // payment histories are 100% legible on Black & White
+                    // printers and thermal prints.
                     const isPaymentRow = isPaymentRowType(row);
                     const rowAgeTierClassName = isPaymentRow
                       ? 'age-row-payment-neutral'
-                      : getPrintRowAgeTierClassName(elapsedDays, row.docNo, row.description);
+                      : getPrintRowAgeTierClassName(elapsedDays);
                     const rowTypographyStyle = isPaymentRow
                       ? { color: '#000000', fontWeight: 400 }
-                      : getPrintRowTypographyStyle(elapsedDays, row.docNo, row.description);
+                      : getPrintRowTypographyStyle(elapsedDays);
 
                     return (
                     <tr key={row.key} className={rowAgeTierClassName} style={{

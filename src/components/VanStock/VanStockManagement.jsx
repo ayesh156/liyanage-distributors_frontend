@@ -44,6 +44,9 @@ import {
   MoreVertical,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  RefreshCw,
   Sun,
   Moon,
   CheckSquare,
@@ -656,6 +659,7 @@ export default function VanStockManagement() {
   const [vanApprovalFilter, setVanApprovalFilter] = useState('ALL');
   const [defectStatusFilter, setDefectStatusFilter] = useState('ALL');
   const [movementTypeFilter, setMovementTypeFilter] = useState('ALL');
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
   // Unified Date Filter states (Day of Week Pills & Shadcn Popover Calendar)
   const [selectedDayOfWeek, setSelectedDayOfWeek] = useState('ALL'); // 'ALL' | 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun'
@@ -1600,14 +1604,14 @@ export default function VanStockManagement() {
       {/* -------------------------------------------------------------
           2. DYNAMIC FIELD OPERATION KPI CARDS (Van On-Hand, Par Shortage, Damages)
          ------------------------------------------------------------- */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
         {/* KPI 1 */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">{dynamicVanKpis.card1Label}</span>
-            <Card1Icon size={15} className={dynamicVanKpis.card1Color} />
+        <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-slate-500 dark:text-slate-400 text-xs">
+            <span className="font-semibold uppercase tracking-wider text-[11px] sm:text-xs leading-tight truncate">{dynamicVanKpis.card1Label}</span>
+            <Card1Icon size={15} className={`${dynamicVanKpis.card1Color} shrink-0`} />
           </div>
-          <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white font-mono truncate">
+          <div className="text-base sm:text-xl font-bold text-slate-900 dark:text-white font-mono whitespace-nowrap truncate">
             {dynamicVanKpis.card1Value}
           </div>
           <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium block truncate">
@@ -1616,12 +1620,12 @@ export default function VanStockManagement() {
         </div>
 
         {/* KPI 2 */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">{dynamicVanKpis.card2Label}</span>
-            <Card2Icon size={15} className={dynamicVanKpis.card2Color} />
+        <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-slate-500 dark:text-slate-400 text-xs">
+            <span className="font-semibold uppercase tracking-wider text-[11px] sm:text-xs leading-tight truncate">{dynamicVanKpis.card2Label}</span>
+            <Card2Icon size={15} className={`${dynamicVanKpis.card2Color} shrink-0`} />
           </div>
-          <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white font-mono">
+          <div className="text-base sm:text-xl font-bold text-slate-900 dark:text-white font-mono whitespace-nowrap truncate">
             {dynamicVanKpis.card2Value}
           </div>
           <span className="text-[10px] text-slate-400 dark:text-slate-500 block truncate">
@@ -1630,12 +1634,12 @@ export default function VanStockManagement() {
         </div>
 
         {/* KPI 3 */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">{dynamicVanKpis.card3Label}</span>
-            <Card3Icon size={15} className={dynamicVanKpis.card3Color} />
+        <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-slate-500 dark:text-slate-400 text-xs">
+            <span className="font-semibold uppercase tracking-wider text-[11px] sm:text-xs leading-tight truncate">{dynamicVanKpis.card3Label}</span>
+            <Card3Icon size={15} className={`${dynamicVanKpis.card3Color} shrink-0`} />
           </div>
-          <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white font-mono truncate">
+          <div className="text-base sm:text-xl font-bold text-slate-900 dark:text-white font-mono whitespace-nowrap truncate">
             {dynamicVanKpis.card3Value}
           </div>
           <span className="text-[10px] text-cyan-600 dark:text-cyan-400 font-medium block truncate">
@@ -1644,12 +1648,12 @@ export default function VanStockManagement() {
         </div>
 
         {/* KPI 4 */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">{dynamicVanKpis.card4Label}</span>
-            <Card4Icon size={15} className={dynamicVanKpis.card4Color} />
+        <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-1 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-slate-500 dark:text-slate-400 text-xs">
+            <span className="font-semibold uppercase tracking-wider text-[11px] sm:text-xs leading-tight truncate">{dynamicVanKpis.card4Label}</span>
+            <Card4Icon size={15} className={`${dynamicVanKpis.card4Color} shrink-0`} />
           </div>
-          <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white font-mono truncate">
+          <div className="text-base sm:text-xl font-bold text-slate-900 dark:text-white font-mono whitespace-nowrap truncate">
             {dynamicVanKpis.card4Value}
           </div>
           <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium block truncate">
@@ -1759,76 +1763,120 @@ export default function VanStockManagement() {
       {/* -------------------------------------------------------------
           5. CONTEXTUAL FILTER ENGINE (Universal SearchableSelect & DateBar)
          ------------------------------------------------------------- */}
-      <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-3">
-        {/* Row 1: Search + Category/Status Comboboxes */}
-        <div className="flex flex-wrap gap-2">
-          {/* Search Box */}
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by SKU, product description, or reference..."
-              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-accent-500"
-            />
+      <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm space-y-2.5 sm:space-y-3">
+        {/* Row 1: Search + Mobile Filter Toggle/Refresh + Desktop Comboboxes */}
+        <div className="flex flex-col md:flex-row md:flex-wrap gap-2">
+          {/* Search Box + Mobile Filter Toggle */}
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <div className="relative flex-1 min-w-0">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by SKU, product description, or reference..."
+                className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-accent-500"
+              />
+            </div>
+
+            {(() => {
+              const activeVanFilterCount =
+                (activeTab === 'on-hand' && categoryFilter !== 'ALL' ? 1 : 0) +
+                (activeTab === 'on-hand' && vanApprovalFilter !== 'ALL' ? 1 : 0) +
+                (activeTab === 'damaged' && defectStatusFilter !== 'ALL' ? 1 : 0) +
+                (activeTab === 'movements' && movementTypeFilter !== 'ALL' ? 1 : 0) +
+                ((selectedDayOfWeek && selectedDayOfWeek !== 'ALL') || calendarDateRange.start ? 1 : 0);
+              return (
+                <button
+                  type="button"
+                  onClick={() => setIsMobileFiltersOpen((prev) => !prev)}
+                  className={`md:hidden flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    isMobileFiltersOpen || activeVanFilterCount > 0
+                      ? 'border-accent-500 bg-accent-50 text-accent-700 dark:bg-accent-950/40 dark:text-accent-300'
+                      : 'border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200'
+                  }`}
+                  aria-expanded={isMobileFiltersOpen}
+                  aria-label="Toggle filters"
+                >
+                  <SlidersHorizontal size={14} />
+                  {activeVanFilterCount > 0 && (
+                    <span className="px-1.5 py-0.2 rounded-full bg-accent-600 text-white text-[10px] font-bold">
+                      {activeVanFilterCount}
+                    </span>
+                  )}
+                  {isMobileFiltersOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                </button>
+              );
+            })()}
+
+            <button
+              type="button"
+              onClick={() => fetchInitialData()}
+              className="md:hidden p-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0 cursor-pointer"
+              title="Refresh van stock data"
+              aria-label="Refresh van stock data"
+            >
+              <RefreshCw size={14} />
+            </button>
           </div>
 
-          {/* Contextual SearchableSelect Dropdowns */}
-          {activeTab === 'on-hand' && (
-            <div className="w-48 sm:w-56">
-              <SearchableSelect
-                value={categoryFilter}
-                onChange={(val) => setCategoryFilter(val || 'ALL')}
-                options={categoryOptions}
-                placeholder={categoryOptions.length <= 1 ? "No categories available" : "Category"}
-                emptyMessage="No categories available"
-                size="sm"
-                icon={Filter}
-                portal
-              />
-            </div>
-          )}
-          {activeTab === 'on-hand' && (
-            <div className="w-48 sm:w-52">
-              <SearchableSelect
-                value={vanApprovalFilter}
-                onChange={(val) => setVanApprovalFilter(val || 'ALL')}
-                options={vanApprovalOptions}
-                placeholder="Verification Status"
-                size="sm"
-                portal
-              />
-            </div>
-          )}
-          {activeTab === 'damaged' && (
-            <div className="w-48 sm:w-52">
-              <SearchableSelect
-                value={defectStatusFilter}
-                onChange={(val) => setDefectStatusFilter(val || 'ALL')}
-                options={defectStatusOptions}
-                placeholder="Defect Status"
-                size="sm"
-                portal
-              />
-            </div>
-          )}
-          {activeTab === 'movements' && (
-            <div className="w-48 sm:w-56">
-              <SearchableSelect
-                value={movementTypeFilter}
-                onChange={(val) => setMovementTypeFilter(val || 'ALL')}
-                options={movementTypeOptions}
-                placeholder="Movement Type"
-                size="sm"
-                portal
-              />
-            </div>
-          )}
+          {/* Contextual SearchableSelect Dropdowns (collapsible on mobile, always visible on md+) */}
+          <div className={`${isMobileFiltersOpen ? 'grid grid-cols-1 sm:grid-cols-2' : 'hidden'} md:flex md:flex-wrap gap-2`}>
+            {activeTab === 'on-hand' && (
+              <div className="w-full md:w-56">
+                <SearchableSelect
+                  value={categoryFilter}
+                  onChange={(val) => setCategoryFilter(val || 'ALL')}
+                  options={categoryOptions}
+                  placeholder={categoryOptions.length <= 1 ? "No categories available" : "Category"}
+                  emptyMessage="No categories available"
+                  size="sm"
+                  icon={Filter}
+                  portal
+                />
+              </div>
+            )}
+            {activeTab === 'on-hand' && (
+              <div className="w-full md:w-52">
+                <SearchableSelect
+                  value={vanApprovalFilter}
+                  onChange={(val) => setVanApprovalFilter(val || 'ALL')}
+                  options={vanApprovalOptions}
+                  placeholder="Verification Status"
+                  size="sm"
+                  portal
+                />
+              </div>
+            )}
+            {activeTab === 'damaged' && (
+              <div className="w-full md:w-52">
+                <SearchableSelect
+                  value={defectStatusFilter}
+                  onChange={(val) => setDefectStatusFilter(val || 'ALL')}
+                  options={defectStatusOptions}
+                  placeholder="Defect Status"
+                  size="sm"
+                  portal
+                />
+              </div>
+            )}
+            {activeTab === 'movements' && (
+              <div className="w-full md:w-56">
+                <SearchableSelect
+                  value={movementTypeFilter}
+                  onChange={(val) => setMovementTypeFilter(val || 'ALL')}
+                  options={movementTypeOptions}
+                  placeholder="Movement Type"
+                  size="sm"
+                  portal
+                />
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Row 2: Day pills + Date picker + View Mode Toggle */}
-        <div className="flex flex-wrap gap-2 items-center">
+        {/* Row 2: Day pills + Date picker + View Mode Toggle (collapsible on mobile, always visible on md+) */}
+        <div className={`${isMobileFiltersOpen ? 'flex' : 'hidden'} md:flex flex-wrap gap-2 items-center`}>
           <UnifiedDayPillsCalendarFilter
             selectedDayOfWeek={selectedDayOfWeek}
             onSelectDayOfWeek={handleSelectDayOfWeek}

@@ -13,15 +13,15 @@ export function isCableBill(docNo, description = '') {
 }
 
 /**
- * Central helper to detect aged cable bills for bold dark-purple
- * highlighting across all invoice tables and reports.
+ * Central helper to detect aged cable bills under the unified 60-day
+ * overdue threshold (aligned with all standard bills).
  *
  * @param {string} docNo - The document/invoice number to inspect
  * @param {number} ageDays - The computed age in days
  * @param {string} [description=''] - Optional description
- * @returns {boolean} true if the document is a cable bill and age >= 45
+ * @returns {boolean} true if the document is a cable bill and age >= 60
  */
 export function isAgedCableBill(docNo, ageDays, description = '') {
   const normalizedAge = Number(ageDays) || 0;
-  return isCableBill(docNo, description) && normalizedAge >= 45;
-}
+  return isCableBill(docNo, description) && normalizedAge >= 60;
+}

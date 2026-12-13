@@ -51,7 +51,7 @@ export default function ThemeToggle() {
             onClick={() => setTheme(value)}
             title={`Switch to ${label} theme`}
             aria-pressed={isActive}
-            className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all duration-200 active:scale-95 ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition-all duration-200 active:scale-95 ${
               isActive
                 ? `${activeClasses} font-bold`
                 : 'border-transparent text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-gray-200/50 dark:hover:bg-slate-700/40'

@@ -2,7 +2,6 @@ import { useEffect, useMemo } from 'react';
 import useAppStore from '../../hooks/useAppStore';
 import { buildStatementLedger, getChequeCellMeta } from '../../services/statementLedger';
 import { formatDateYMD } from '../../utils/date';
-import { isAgedCableBill } from '../../utils/cableBill';
 import { normalizeInvoiceNo } from '../../utils/invoiceDisplay';
 import { isPaymentRowType } from '../../utils/paymentDisplay';
 
@@ -22,19 +21,15 @@ const computeAgeDays = (dateStr) => {
   return elapsedDays;
 };
 
-const getPrintRowAgeTierClassName = (ageDays, docNo) => {
+const getPrintRowAgeTierClassName = (ageDays) => {
   const normalizedAge = Number(ageDays) || 0;
-  if (isAgedCableBill(docNo, normalizedAge)) return 'statement-age-row-tier-cable-purple';
   if (normalizedAge >= 60) return 'statement-age-row-tier-60';
   if (normalizedAge >= 45) return 'statement-age-row-tier-45';
   return 'statement-age-row-tier-under45';
 };
 
-const getPrintRowTypographyStyle = (ageDays, docNo) => {
+const getPrintRowTypographyStyle = (ageDays) => {
   const normalizedAge = Number(ageDays) || 0;
-  if (isAgedCableBill(docNo, normalizedAge)) {
-    return { color: '#5b21b6', fontWeight: 700 };
-  }
   if (normalizedAge >= 60) {
     return { color: '#dc2626', fontWeight: 700 };
   }
@@ -304,15 +299,8 @@ export default function OutstandingStatementPrintView({ shop, transactions, outs
             print-color-adjust: exact !important;
           }
 
-          .print-statement-root .statement-ledger-table tr.statement-age-row-tier-cable-purple > td.statement-age-row-cell {
-            color: #5b21b6 !important;
-            font-weight: 700 !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-
-          /* STRICT RULE (2026-08-10): Conditional Age Colors (Overdue Red,
-             Cable Bill Dark Purple) MUST ONLY apply to primary INVOICE rows.
+          /* STRICT RULE (2026-08-10): Conditional Age Colors (Overdue Red)
+             MUST ONLY apply to primary INVOICE rows.
              All PAYMENT rows MUST render in Solid Dark Black (#000000)
              with font-weight 400 (normal) so payment histories are 100%
              legible on Black & White printers — never muted gray. */
@@ -326,12 +314,11 @@ export default function OutstandingStatementPrintView({ shop, transactions, outs
           /* RECEIVED CREDITS HIGHLIGHT RULE (2026-08-12): ALL values under
              the Received (Credits) column MUST render in Bold weight
              (font-weight: 700) Solid Black (#000000) — across EVERY row
-             tier including Overdue Red and Cable Bill Purple — for
-             immediate visual distinction on printouts and screens. */
+             tier including Overdue Red — for immediate visual distinction
+             on printouts and screens. */
           .print-statement-root .statement-ledger-table tr.statement-age-row-tier-under45 > td.statement-age-row-cell-received,
           .print-statement-root .statement-ledger-table tr.statement-age-row-tier-45 > td.statement-age-row-cell-received,
           .print-statement-root .statement-ledger-table tr.statement-age-row-tier-60 > td.statement-age-row-cell-received,
-          .print-statement-root .statement-ledger-table tr.statement-age-row-tier-cable-purple > td.statement-age-row-cell-received,
           .print-statement-root .statement-ledger-table tr.statement-age-row-payment-neutral > td.statement-age-row-cell-received {
             color: #000000 !important;
             font-weight: 700 !important;
@@ -507,18 +494,18 @@ export default function OutstandingStatementPrintView({ shop, transactions, outs
               const shouldRenderChequeMeta = row.lineType === 'Payment' && chequeMeta.showChequeMeta;
               const elapsedDays = computeAgeDays(row.date);
               // STRICT RULE (2026-08-10): Conditional Age Colors (Overdue
-              // Red, Cable Bill Dark Purple) MUST ONLY apply to primary
-              // INVOICE rows. Payment/Credit rows ALWAYS render in Solid
-              // Dark Black (#000000) with font-weight 400 — never muted
-              // gray — so payment histories are 100% legible on Black &
-              // White printers and thermal prints.
+              // Red) MUST ONLY apply to primary INVOICE rows.
+              // Payment/Credit rows ALWAYS render in Solid Dark Black
+              // (#000000) with font-weight 400 — never muted gray — so
+              // payment histories are 100% legible on Black & White
+              // printers and thermal prints.
               const isPaymentRow = isPaymentRowType(row);
               const rowAgeTierClassName = isPaymentRow
                 ? 'statement-age-row-payment-neutral'
-                : getPrintRowAgeTierClassName(elapsedDays, row.docNo);
+                : getPrintRowAgeTierClassName(elapsedDays);
               const rowTypographyStyle = isPaymentRow
                 ? { color: '#000000', fontWeight: 400 }
-                : getPrintRowTypographyStyle(elapsedDays, row.docNo);
+                : getPrintRowTypographyStyle(elapsedDays);
 
               return (
               <tr key={row.key} className={rowAgeTierClassName} style={{

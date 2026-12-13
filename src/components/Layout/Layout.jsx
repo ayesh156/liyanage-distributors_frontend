@@ -78,13 +78,13 @@ export default function Layout() {
         className="sticky top-0 z-20 bg-white/80 backdrop-blur-xl border-b border-gray-200 transition-all duration-300 lg:ml-[72px] dark:bg-slate-800/80 dark:border-slate-700"
         id="layout-header"
       >
-        <div className="flex items-center justify-between px-2 sm:px-4 md:px-6 py-2.5 sm:py-3 gap-2">
+        <div className="flex items-center justify-between px-2 sm:px-4 md:px-6 py-2 sm:py-3 gap-1.5 sm:gap-2">
           {/* Title group with mobile hamburger clearance */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            {/* Mobile hamburger clearance spacer (w-11 sm:w-12 guarantees 44px-48px tap space clearance) */}
-            <div className="lg:hidden w-11 sm:w-12 flex-shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
+            {/* Mobile hamburger clearance spacer (w-10 sm:w-12 guarantees 40px-48px tap space clearance) */}
+            <div className="lg:hidden w-10 sm:w-12 flex-shrink-0" aria-hidden="true" />
             <div className="min-w-0">
-              <h2 className="text-base sm:text-lg font-bold sm:font-semibold text-slate-900 dark:text-white capitalize truncate max-w-[150px] xs:max-w-[210px] sm:max-w-none">
+              <h2 className="text-sm sm:text-lg font-bold sm:font-semibold text-slate-900 dark:text-white capitalize truncate max-w-[140px] xs:max-w-[200px] sm:max-w-none">
                 {meta.title}
               </h2>
               <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
@@ -94,7 +94,7 @@ export default function Layout() {
           </div>
 
           {/* Action controls (Live Clock + Theme switch + User popover) */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
             <LiveNavbarClock />
             <ThemeToggle />
             <UserMenu />
