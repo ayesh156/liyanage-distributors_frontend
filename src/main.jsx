@@ -4,7 +4,11 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
+import { initVersionCheck } from './utils/versionCheck';
 import './index.css';
+
+// Initialize production-only auto-update check and preload error recovery
+initVersionCheck();
 
 // ── Graceful Dynamic Import / Chunk Load Handler ───────────────────
 // Reliance 'Zero-Reinstall' Architecture: Avoid forcefully hard-reloading
